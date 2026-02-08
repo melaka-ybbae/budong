@@ -1,6 +1,6 @@
 /**
  * 숫자를 한국식 금액으로 포맷 (만원 단위 입력)
- * ex) 85000 → "8억 5,000만원"
+ * ex) 85000 → "8억 5,000만"
  */
 export function formatPrice(manwon: number): string {
   if (manwon >= 10000) {
@@ -9,7 +9,17 @@ export function formatPrice(manwon: number): string {
     if (remainder === 0) return `${eok}억`;
     return `${eok}억 ${remainder.toLocaleString()}만`;
   }
+  if (manwon === 0) return '0';
   return `${manwon.toLocaleString()}만`;
+}
+
+/**
+ * 면적 변환 표시
+ * 84.99 → "84.99㎡ (25.7평)"
+ */
+export function formatArea(sqm: number): string {
+  const pyeong = sqmToPyeong(sqm);
+  return `${sqm}㎡ (${pyeong}평)`;
 }
 
 /**

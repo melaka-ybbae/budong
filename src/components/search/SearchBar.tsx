@@ -26,7 +26,7 @@ export default function SearchBar({ size = 'default' }: { size?: 'default' | 'lg
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="아파트 이름 또는 주소를 검색하세요"
+          placeholder="아파트 이름을 검색하세요 (예: 래미안, 아크로)"
           className={`${isLg ? 'h-12 pl-11 text-base' : 'pl-10'}`}
         />
       </div>
