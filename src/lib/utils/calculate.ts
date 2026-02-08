@@ -227,6 +227,103 @@ export function calculateAnnualizedROI(
 }
 
 /**
+ * 중개수수료 계산 (매매 기준, 만원)
+ */
+export function calculateBrokerageFee(price: number): number {
+  const won = price * 10000;
+  let rate: number;
+  let cap: number;
+
+  if (won < 50000000) {
+    rate = 0.006; cap = 250000;
+  } else if (won < 200000000) {
+    rate = 0.005; cap = 800000;
+  } else if (won < 600000000) {
+    rate = 0.004; cap = Infinity;
+  } else if (won < 900000000) {
+    rate = 0.005; cap = Infinity;
+  } else {
+    rate = 0.009; cap = Infinity;
+  }
+
+  return Math.round(Math.min(won * rate, cap) / 10000);
+}
+
+/**
+ * 관리비 추정 (월, 만원) — 전용면적 ㎡ 기준
+ */
+export function estimateMaintenanceFee(areaSqm: number): number {
+  const pyeong = areaSqm / 3.3058;
+  return Math.round(pyeong * 1.5);
+}
+
+/**
+ * 전세 운용수익 계산 (연간, 만원)
+ * @param jeonseDeposit 전세금 (만원)
+ * @param depositRate 예금금리 (%, 기본 3.0)
+ */
+export function calculateJeonseIncome(jeonseDeposit: number, depositRate: number = 3.0): number {
+  return Math.round(jeonseDeposit * depositRate / 100);
+}
+
+/**
+ * 월세 수익률 (연간, %)
+ */
+export function calculateMonthlyRentYield(
+  monthlyRent: number,
+  deposit: number,
+  purchasePrice: number
+): number {
+  if (purchasePrice <= 0) return 0;
+  const annualRent = monthlyRent * 12;
+  const invested = purchasePrice - deposit;
+  if (invested <= 0) return 0;
+  return Math.round((annualRent / invested) * 10000) / 100;
+}
+
+/**
+ * 재산세 추정 (연간, 만원) — 공시가 ≈ 시가 × 0.7
+ */
+export function calculateLocalPropertyTax(price: number): number {
+  const assessed = price * 10000 * 0.7; // 공시가
+  const taxBase = assessed * 0.6; // 과세표준 (공정시장가액비율 60%)
+  let tax: number;
+  if (taxBase <= 60000000) {
+    tax = taxBase * 0.001;
+  } else if (taxBase <= 150000000) {
+    tax = 60000 + (taxBase - 60000000) * 0.0015;
+  } else if (taxBase <= 300000000) {
+    tax = 195000 + (taxBase - 150000000) * 0.0025;
+  } else {
+    tax = 570000 + (taxBase - 300000000) * 0.004;
+  }
+  // 도시지역분 0.14%, 지방교육세 20%
+  tax = tax * 1.2 + assessed * 0.0014;
+  return Math.round(tax / 10000);
+}
+
+/**
+ * 원금균등상환 월 상환액 (n번째 달)
+ */
+export function calculateEqualPrincipalPayment(
+  principal: number,
+  annualRate: number,
+  years: number,
+  month: number
+): { payment: number; principalPart: number; interestPart: number } {
+  const totalMonths = years * 12;
+  const monthlyRate = annualRate / 100 / 12;
+  const principalPart = principal / totalMonths;
+  const remaining = principal - principalPart * (month - 1);
+  const interestPart = remaining * monthlyRate;
+  return {
+    payment: Math.round((principalPart + interestPart) * 100) / 100,
+    principalPart: Math.round(principalPart * 100) / 100,
+    interestPart: Math.round(interestPart * 100) / 100,
+  };
+}
+
+/**
  * 전세가율 계산
  */
 export function calculateJeonseRatio(
